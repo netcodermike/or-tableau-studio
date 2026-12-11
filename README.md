@@ -4,7 +4,7 @@ An interactive operations research workbench by Michael Harris. Turn a farm-mana
 
 **[Launch the app](https://surfingcoder.com/apps/or-tableau-studio/)** Â· **[Browse SurfingCoder](https://surfingcoder.com/)**
 
-![OR Tableau Studio running the academic farm example](docs/screenshot.webp)
+![OR Tableau Studio running the academic farm example](docs/demo.webp)
 
 ## Run locally
 
@@ -69,3 +69,7 @@ Educational floating-point arithmetic uses an absolute pivot tolerance of 1e-9 a
 The public source is `netcodermike/or-tableau-studio`. The live demo is a static copy under `apps/or-tableau-studio/` in `netcodermike/surfingcoder`; publish source changes and refresh that copy together. No original school files, transcripts, or private data belong in either repository. Screenshots show the running app with its academic example dataset.
 
 MIT License applies to this implementation. Mathematical reference: [MIT, Solving Linear Programs](https://web.mit.edu/15.053/www/AMP-Chapter-02.pdf).
+
+## Constraint what-if
+
+In **Sensitivity**, choose one constraint and enter a new right-hand side. The workbench solves the alternative and compares the actual objective change with the local shadow-price estimate when the new value is in the current basis range. The original model stays available for comparison.

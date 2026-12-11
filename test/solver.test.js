@@ -1,3 +1,4 @@
+import { rhsScenario } from '../src/simplex.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {solve} from '../src/simplex.js';
@@ -55,4 +56,29 @@ test('random bounded 2D LPs match independent vertex enumeration',()=>{
   }
   const result=solve({sense:'max',c,constraints:a.map((r,i)=>({a:r,op:'<=',b:b[i]}))});assert.equal(result.status,'optimal');near(result.value,best);
  }
+});
+
+test('different small ratios do not select an infeasible pivot',()=>{
+  const result=solve({sense:'max',c:[1],constraints:[{a:[1],op:'<=',b:1e-10},{a:[2],op:'<=',b:1e-10}]});
+  assert.equal(result.status,'optimal');
+  assert.equal(result.x[0],5e-11);
+  assert.ok(result.residuals.every(row=>row.slack>=0));
+});
+
+test('a meaningful positive phase-I residual stays infeasible',()=>{
+  const result=solve({sense:'max',c:[1],constraints:[{a:[1],op:'<=',b:0},{a:[1],op:'>=',b:5e-8}]});
+  assert.equal(result.status,'infeasible');
+  assert.ok(result.phaseOneResidual>=5e-8);
+});
+
+test('constraint what-if compares the local and reoptimized changes without altering the model',()=>{
+  const model={sense:'max',c:[40,30],constraints:[{a:[2,1],op:'<=',b:40},{a:[1,2],op:'<=',b:50}]};
+  const baseline=solve(model);
+  const newValue=rhsScenario(model,baseline,0,43);
+  assert.equal(newValue.status,'optimal');
+  assert.ok(Math.abs(newValue.objective-1050)<1e-9);
+  assert.ok(Math.abs(newValue.change-newValue.estimate)<1e-9);
+  assert.equal(model.constraints[0].b,40);
+  assert.equal(rhsScenario(model,baseline,0,200).estimate,null);
+  assert.equal(rhsScenario(model,baseline,0,-1).status,'infeasible');
 });
